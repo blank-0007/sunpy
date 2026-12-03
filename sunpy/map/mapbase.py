@@ -282,6 +282,34 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
     +-------------------+------------------------------------+
 
 
+    Methods and their behavior with ``mask`` and ``uncertainty``
+    ------------------------------------------------------------
+
+    +-------------------------+--------------------+---------------------------------------+
+    | Method                  | Preserves ``mask`` | Preserves ``uncertainty``             |
+    +=========================+====================+=======================================+
+    | ``mymap[...]``          | Yes                | Yes                                   |
+    +-------------------------+--------------------+---------------------------------------+
+    | `crop`                  | Yes                | Yes                                   |
+    +-------------------------+--------------------+---------------------------------------+
+    | `crop_by_values`        | Yes                | Yes                                   |
+    +-------------------------+--------------------+---------------------------------------+
+    | `rebin`                 | Yes                | If ``propagate_uncertainties=True``   |
+    +-------------------------+--------------------+---------------------------------------+
+    | `reproject_to`          | No                 | No                                    |
+    +-------------------------+--------------------+---------------------------------------+
+    | `resample`              | No                 | No                                    |
+    +-------------------------+--------------------+---------------------------------------+
+    | `rotate`                | No                 | No                                    |
+    +-------------------------+--------------------+---------------------------------------+
+    | `shift_reference_coord` | Yes                | Yes                                   |
+    +-------------------------+--------------------+---------------------------------------+
+    | `submap`                | Yes                | Yes                                   |
+    +-------------------------+--------------------+---------------------------------------+
+    | `superpixel`            | Yes                | No                                    |
+    +-------------------------+--------------------+---------------------------------------+
+
+
     Examples
     --------
     >>> import sunpy.map
@@ -1068,6 +1096,8 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         ``sunpy.map.GenericMap.meta.modified_items['CRVAL1']`` and
         ``sunpy.map.GenericMap.meta.modified_items['CRVAL2']``.
 
+        This method **does** preserve ``mask`` and ``uncertainty``.
+
         Parameters
         ----------
         axis1 : `~astropy.units.Quantity`
@@ -1201,7 +1231,8 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         as IDL''s congrid routine, which apparently originally came from a
         VAX/VMS routine of the same name.
 
-        This method **does not** preserve dask arrays.
+        This method **does not** preserve dask arrays, ``mask``, or ``uncertainty``
+        (sets ``mask`` and ``uncertainty`` to `None` in the returned map).
 
         Parameters
         ----------
@@ -1276,7 +1307,8 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         rotated by the rotation information in the metadata, which should derotate
         the map so that the pixel axes are aligned with world-coordinate axes.
 
-        This method **does not** preserve dask arrays.
+        This method **does not** preserve dask arrays, ``mask``, or ``uncertainty``
+        (sets ``mask`` and ``uncertainty`` to `None` in the returned map).
 
         Parameters
         ----------
@@ -1473,7 +1505,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         smallest array which contains all four corners of the rectangle as
         defined in world coordinates is returned.
 
-        This method **does** preserve dask arrays.
+        This method **does** preserve dask arrays, ``mask``, and ``uncertainty``.
 
         Parameters
         ----------
@@ -1688,7 +1720,8 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         """Returns a new map consisting of superpixels formed by applying
         'func' to the original map data.
 
-        This method **does** preserve dask arrays.
+        This method **does** preserve dask arrays and ``mask`` (controlled by
+        ``conservative_mask``), and **does not** preserve ``uncertainty``.
 
         Parameters
         ----------
@@ -1902,7 +1935,8 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
 
         Additional keyword arguments are passed through to the reprojection function.
 
-        This method **does not** preserve dask arrays.
+        This method **does not** preserve dask arrays, ``mask``, or ``uncertainty``
+        (sets ``mask`` and ``uncertainty`` to `None` in the returned map).
 
         Parameters
         ----------
